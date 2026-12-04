@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{Cp as t,Sp as n,f_ as r}from"./iframe-LB6c-Rqn.js";var i,a;function o(){return(o=e((()=>{t(),i=r(),a=e=>(0,i.useCallback)((t,r)=>{typeof e==`function`&&e(n(r,{payload:t?.activePayload?.[0]?.payload,activePayloads:t?.activePayload}))},[e])})))()}export{a as n,o as t};
