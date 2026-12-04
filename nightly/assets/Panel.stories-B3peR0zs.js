@@ -1,0 +1,43 @@
+import{n as e,r as t}from"./rolldown-runtime-DUjHZjTj.js";import{$ as n,Gt as r,Kt as i,_t as a,dr as o,et as s,ft as c,gt as l,pt as u,ur as d,xp as f}from"./iframe-LB6c-Rqn.js";import{l as p,n as m,t as h,u as g}from"./FlexBox-CtSoa-0e.js";import{n as _,t as v}from"./List-CZTmtpI6.js";import{n as y,t as b}from"./ListItemStandard-CPxZ-ykR.js";import{n as x,t as S}from"./Panel-Dvm8IhhG.js";var C=t({Default:()=>E,WithCustomHeader:()=>D,__namedExportsOrder:()=>O,default:()=>T}),w,T,E,D,O;function k(){return(k=e((()=>{i(),o(),m(),g(),a(),u(),_(),y(),s(),x(),w=f(),T={title:`Layouts & Floorplans / Panel`,component:S,argTypes:{children:{control:{disable:!0}},header:{control:{disable:!0}}},args:{headerText:`Panel`},tags:[`package:@ui5/webcomponents`]},E={render(e){return(0,w.jsxs)(S,{...e,children:[(0,w.jsx)(n,{level:d.H3,children:`Basic Panel`}),(0,w.jsx)(l,{children:`Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.`})]})}},D={args:{collapsed:!0,header:(0,w.jsxs)(h,{fitContainer:!0,style:{gap:`0.25rem`},alignItems:p.Center,children:[(0,w.jsx)(n,{level:d.H2,children:`Countries`}),(0,w.jsx)(`span`,{style:{flexGrow:1}}),(0,w.jsx)(c,{children:`Edit`}),(0,w.jsx)(c,{design:r.Negative,children:`Remove`}),(0,w.jsx)(c,{design:r.Emphasized,children:`Add`})]})},render(e){return(0,w.jsx)(S,{...e,children:(0,w.jsxs)(v,{children:[(0,w.jsx)(b,{description:`Language: Spanish`,text:`Argentina`}),(0,w.jsx)(b,{description:`Language: Portuguese`,text:`Portugal`}),(0,w.jsx)(b,{description:`Language: Spanish`,text:`Mexico`}),(0,w.jsx)(b,{description:`Language: Portuguese`,text:`Brazil`}),(0,w.jsx)(b,{description:`Language: German`,text:`Germany`}),(0,w.jsx)(b,{description:`Language: English`,text:`Australia`}),(0,w.jsx)(b,{description:`Language: German`,text:`Austria`})]})})}},O=[`Default`,`WithCustomHeader`],E.parameters={...E.parameters,docs:{...E.parameters?.docs,source:{originalSource:`{
+  render(args) {
+    return <Panel {...args}>
+        <Title level={TitleLevel.H3}>Basic Panel</Title>
+        <Text>
+          Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
+          dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet
+          clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet,
+          consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat,
+          sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea
+          takimata sanctus est Lorem ipsum dolor sit amet.
+        </Text>
+      </Panel>;
+  }
+}`,...E.parameters?.docs?.source}}},D.parameters={...D.parameters,docs:{...D.parameters?.docs,source:{originalSource:`{
+  args: {
+    collapsed: true,
+    header: <FlexBox fitContainer style={{
+      gap: '0.25rem'
+    }} alignItems={FlexBoxAlignItems.Center}>
+        <Title level={TitleLevel.H2}>Countries</Title>
+        <span style={{
+        flexGrow: 1
+      }} />
+        <Button>Edit</Button>
+        <Button design={ButtonDesign.Negative}>Remove</Button>
+        <Button design={ButtonDesign.Emphasized}>Add</Button>
+      </FlexBox>
+  },
+  render(args) {
+    return <Panel {...args}>
+        <List>
+          <ListItemStandard description="Language: Spanish" text="Argentina" />
+          <ListItemStandard description="Language: Portuguese" text="Portugal" />
+          <ListItemStandard description="Language: Spanish" text="Mexico" />
+          <ListItemStandard description="Language: Portuguese" text="Brazil" />
+          <ListItemStandard description="Language: German" text="Germany" />
+          <ListItemStandard description="Language: English" text="Australia" />
+          <ListItemStandard description="Language: German" text="Austria" />
+        </List>
+      </Panel>;
+  }
+}`,...D.parameters?.docs?.source}}}})))()}export{k as i,C as n,D as r,E as t};
