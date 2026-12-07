@@ -1,0 +1,100 @@
+import{n as e,r as t}from"./rolldown-runtime-DUjHZjTj.js";import{$a as n,Bu as r,Di as i,Fi as a,Fu as o,Gp as s,Ia as c,Ii as l,Iu as u,Li as ee,Lt as te,Lu as ne,Mi as re,Mu as ie,Ni as d,Nu as f,Oi as p,Pi as ae,Pu as m,Ri as h,Rt as g,Ru as _,Tr as v,Wp as y,ag as oe,at as se,bp as ce,bu as le,cr as b,f_ as x,ft as S,i as C,ig as w,it as T,ju as E,lr as D,pt as O,wr as k,xp as A,yp as j,zu as M}from"./iframe-DR_oqdne.js";import{n as N,t as P}from"./ResponsivePopoverCommon.css-103Wbx3C.js";import{i as ue,n as F,r as I,t as L}from"./ColorPaletteItem-CMACj_Ab.js";function R(){return ae(T,{hideArrow:!0,contentOnlyOnDesktop:!0,placement:this.placement,opener:this.opener,open:this._open,onClose:this.onAfterClose,onOpen:this.onAfterOpen,accessibleName:this._colorPaletteTitle,children:[d(`div`,{slot:`header`,class:`ui5-cp-header`,children:d(b,{level:`H1`,wrappingType:`None`,children:this._colorPaletteTitle})}),d(`div`,{children:d(I,{showMoreColors:this.showMoreColors,showRecentColors:this.showRecentColors,showDefaultColor:this.showDefaultColor,defaultColor:this.defaultColor,accessibleName:this.accessibleName,accessibleNameRef:this.accessibleNameRef,popupMode:!0,onItemClick:this.onSelectedColor,children:this.colorPaletteColors.map(e=>d(`slot`,{name:e._individualSlot}))})}),d(`div`,{slot:`footer`,class:`ui5-cp-footer`,children:d(te,{design:`Transparent`,onClick:this.closePopover,children:this._cancelButtonLabel})})]})}function z(){return(z=e((()=>{re(),D(),g(),ue(),se()})))()}var B;function V(){return(V=e((()=>{oe(),ee(),a(),w(`@ui5/webcomponents-theming`,`sap_horizon`,async()=>h),w(`@ui5/webcomponents`,`sap_horizon`,async()=>l,`host`),B=`.ui5-cp-header{width:100%;height:var(--_ui5_color-palette-button-height);display:flex;align-items:center}.ui5-cp-footer{width:100%;display:flex;justify-content:flex-end;align-items:center;margin:.1875rem 0}[ui5-responsive-popover]::part(content){padding:0}.ui5-cp-item-container{padding:.3125rem .6875rem}
+`})))()}var H,U,W;function G(){return(G=e((()=>{s(),M(),ne(),p(),o(),f(),ie(),v(),z(),V(),N(),le(),H=function(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a},W=U=class extends y{constructor(){super(),this.showRecentColors=!1,this.showMoreColors=!1,this.showDefaultColor=!1,this.open=!1,this.placement=`Bottom`}get responsivePopover(){return this.shadowRoot.querySelector(`[ui5-responsive-popover]`)}get respPopover(){return this.shadowRoot.querySelector(`[ui5-responsive-popover]`)}closePopover(){this.open=!1}onAfterClose(){this.closePopover(),this.fireDecoratorEvent(`close`)}onAfterOpen(){let e=this._colorPalette;e._currentlySelected?e._currentlySelected.getFocusDomRef()?.focus():e.showRecentColors&&e.recentColorsElements.length&&e.recentColorsElements[0].getFocusDomRef()?.focus(),e.allColorsInPalette.forEach(e=>{let t=e.offsetHeight+4;e.style.setProperty(`--_ui5_color_palette_item_height`,`${t}px`)})}onSelectedColor(e){this.closePopover(),this.fireDecoratorEvent(`item-click`,e.detail)}get _colorPalette(){return this.responsivePopover.content[0].querySelector(`[ui5-color-palette]`)}isOpen(){return this.open}get colorPaletteColors(){return this.getSlottedNodes(`colors`)}get _colorPaletteTitle(){return U.i18nBundle.getText(c)}get _cancelButtonLabel(){return U.i18nBundle.getText(n)}get _open(){return this.open||void 0}},H([_({type:Boolean})],W.prototype,`showRecentColors`,void 0),H([_({type:Boolean})],W.prototype,`showMoreColors`,void 0),H([_({type:Boolean})],W.prototype,`showDefaultColor`,void 0),H([_()],W.prototype,`defaultColor`,void 0),H([_()],W.prototype,`accessibleName`,void 0),H([_()],W.prototype,`accessibleNameRef`,void 0),H([_({type:Boolean})],W.prototype,`open`,void 0),H([_({converter:k})],W.prototype,`opener`,void 0),H([_()],W.prototype,`placement`,void 0),H([i({default:!0,type:HTMLElement,individualSlots:!0})],W.prototype,`colors`,void 0),H([E(`@ui5/webcomponents`)],W,`i18nBundle`,void 0),W=U=H([r({tag:`ui5-color-palette-popover`,renderer:m,styles:[P,B],template:R}),u(`item-click`,{bubbles:!0}),u(`close`,{bubbles:!0})],W),W.define()})))()}var K;function q(){return(q=e((()=>{G(),j(),K=ce(`ui5-color-palette-popover`,[`accessibleName`,`accessibleNameRef`,`defaultColor`,`opener`,`placement`],[`open`,`showDefaultColor`,`showMoreColors`,`showRecentColors`],[],[`close`,`item-click`]),K.displayName=`ColorPalettePopover`;try{K.displayName=`ColorPalettePopover`,K.__docgenInfo={description:`Represents a predefined range of colors for easier selection.
+
+Overview
+The ColorPalettePopover provides the users with a slot to predefine colors.
+
+You can customize them with the use of the colors property. You can specify a defaultColor and display a "Default color" button for the user to choose directly.
+You can display a "More colors..." button that opens an additional color picker for the user to choose specific colors that are not present in the predefined range.
+
+### Usage
+
+The palette is intended for users, who don't want to check and remember the different values of the colors and spend large amount of time to configure the right color through the color picker.
+
+For the \`ColorPalettePopover\`
+
+
+__Note:__ This is a UI5 Web Component! [ColorPalettePopover UI5 Web Component Documentation](https://ui5.github.io/webcomponents/components/ColorPalettePopover) | [Repository](https://github.com/UI5/webcomponents)`,displayName:`ColorPalettePopover`,filePath:`/home/runner/work/webcomponents-react/webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,methods:[],props:{children:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`}],description:`Defines the content of the component.
+
+__Supported Node Type/s:__ \`Array<IColorPaletteItem>\``,name:`children`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`},required:!1,tags:{},type:{name:`enum`,raw:`ReactNode | ReactNode[]`,value:[{value:`string`},{value:`number`},{value:`bigint`},{value:`false`},{value:`true`},{value:`ReactElement<unknown, string | JSXElementConstructor<any>>`,description:`Represents a JSX element.
+
+Where {@link ReactNode} represents everything that can be rendered, \`ReactElement\`
+only represents JSX.`,fullComment:`Represents a JSX element.
+
+Where {@link ReactNode} represents everything that can be rendered, \`ReactElement\`
+only represents JSX.
+@template P The type of the props object
+@template T The type of the component or tag
+@example \`\`\`tsx
+const element: ReactElement = <div />;
+\`\`\``,tags:{template:`P The type of the props object
+T The type of the component or tag`,example:"```tsx\nconst element: ReactElement = <div />;\n```"}},{value:`Iterable<ReactNode>`,description:``,fullComment:``,tags:{}},{value:`ReactPortal`,description:``,fullComment:``,tags:{}},{value:`Promise<AwaitedReactNode>`,description:`Represents the completion of an asynchronous operation`,fullComment:`Represents the completion of an asynchronous operation`,tags:{}},{value:`ReactNode[]`,description:``,fullComment:``,tags:{}}]}},onClose:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`}],description:`Fired when the \`ColorPalettePopover\` is closed due to user interaction.
+
+**Note:** Available since [v1.21.0](https://github.com/UI5/webcomponents/releases/tag/v1.21.0) of **@ui5/webcomponents**.
+
+| cancelable | bubbles |
+| :--------: | :-----: |
+| ❌|✅|`,name:`onClose`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`},required:!1,tags:{},type:{name:`(event: Ui5CustomEvent<ColorPalettePopoverDomRef, never>) => void`}},onItemClick:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`}],description:`Fired when the user selects a color.
+
+| cancelable | bubbles |
+| :--------: | :-----: |
+| ❌|✅|`,name:`onItemClick`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverPropTypes`},required:!1,tags:{},type:{name:`(event: Ui5CustomEvent<ColorPalettePopoverDomRef, ColorPaletteItemClickEventDetail>) => void`}},accessibleName:{defaultValue:{value:`undefined`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines the accessible name of the component.
+
+**Note:** Available since [v2.20.0](https://github.com/UI5/webcomponents/releases/tag/v2.20.0) of **@ui5/webcomponents**.`,name:`accessibleName`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`undefined`},type:{name:`string`}},accessibleNameRef:{defaultValue:{value:`undefined`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Receives id(or many ids) of the elements that label the component.
+
+**Note:** Available since [v2.20.0](https://github.com/UI5/webcomponents/releases/tag/v2.20.0) of **@ui5/webcomponents**.`,name:`accessibleNameRef`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`undefined`},type:{name:`string`}},defaultColor:{defaultValue:{value:`undefined`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines the default color of the component.
+
+**Note:** The default color should be a part of the ColorPalette colors\``,name:`defaultColor`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`undefined`},type:{name:`string`}},open:{defaultValue:{value:`false`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines the open | closed state of the popover.
+
+**Note:** Available since [v1.21.0](https://github.com/UI5/webcomponents/releases/tag/v1.21.0) of **@ui5/webcomponents**.`,name:`open`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`false`},type:{name:`enum`,raw:`boolean`,value:[{value:`false`},{value:`true`}]}},opener:{defaultValue:{value:`undefined`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines the ID or DOM Reference of the element that the popover is shown at.
+When using this attribute in a declarative way, you must only use the \`id\` (as a string) of the element at which you want to show the popover.
+You can only set the \`opener\` attribute to a DOM Reference when using JavaScript.
+
+**Note:** Available since [v1.21.0](https://github.com/UI5/webcomponents/releases/tag/v1.21.0) of **@ui5/webcomponents**.`,name:`opener`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`undefined`},type:{name:`enum`,raw:`string | HTMLElement`,value:[{value:`string`},{value:`HTMLElement`,description:`The **\`HTMLElement\`** interface represents any HTML element. Some elements directly implement this interface, while others implement it via an interface that inherits it.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement)`,fullComment:`The **\`HTMLElement\`** interface represents any HTML element. Some elements directly implement this interface, while others implement it via an interface that inherits it.
+
+[MDN Reference](https://developer.mozilla.org/docs/Web/API/HTMLElement)`,tags:{}}]}},placement:{defaultValue:{value:`"Bottom"`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Determines on which side the component is placed at.
+
+**Note:** Available since [v2.19.0](https://github.com/UI5/webcomponents/releases/tag/v2.19.0) of **@ui5/webcomponents**.`,name:`placement`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`"Bottom"`},type:{name:`enum`,raw:`"Start" | "End" | PopoverPlacement | "Top" | "Bottom"`,value:[{value:`"Start"`},{value:`"End"`},{value:`"Start"`,description:`Popover will be placed at the start of the reference element.`,fullComment:`Popover will be placed at the start of the reference element.
+@public`,tags:{public:``}},{value:`"End"`,description:`Popover will be placed at the end of the reference element.`,fullComment:`Popover will be placed at the end of the reference element.
+@public`,tags:{public:``}},{value:`"Top"`,description:`Popover will be placed at the top of the reference element.`,fullComment:`Popover will be placed at the top of the reference element.
+@public`,tags:{public:``}},{value:`"Bottom"`,description:`Popover will be placed at the bottom of the reference element.`,fullComment:`Popover will be placed at the bottom of the reference element.
+@public`,tags:{public:``}},{value:`"Top"`},{value:`"Bottom"`}]}},showDefaultColor:{defaultValue:{value:`false`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines whether the user can choose the default color from a button.`,name:`showDefaultColor`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`false`},type:{name:`enum`,raw:`boolean`,value:[{value:`false`},{value:`true`}]}},showMoreColors:{defaultValue:{value:`false`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines whether the user can choose a custom color from a component.`,name:`showMoreColors`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`false`},type:{name:`enum`,raw:`boolean`,value:[{value:`false`},{value:`true`}]}},showRecentColors:{defaultValue:{value:`false`},declarations:[{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`}],description:`Defines whether the user can see the last used colors in the bottom of the component`,name:`showRecentColors`,parent:{fileName:`webcomponents-react/packages/main/dist/webComponents/ColorPalettePopover/index.d.ts`,name:`ColorPalettePopoverAttributes`},required:!1,tags:{default:`false`},type:{name:`enum`,raw:`boolean`,value:[{value:`false`},{value:`true`}]}},className:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/base/dist/internal/types/CommonProps.d.ts`,name:`CommonProps`}],description:`CSS Class Name which will be appended to the most outer element of a component.
+Use this prop carefully, overwriting CSS rules might break the component.`,name:`className`,parent:{fileName:`webcomponents-react/packages/base/dist/internal/types/CommonProps.d.ts`,name:`CommonProps`},required:!1,tags:{},type:{name:`string`}},style:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/base/dist/internal/types/CommonProps.d.ts`,name:`CommonProps`}],description:`Element style which will be appended to the most outer element of a component.
+Use this prop carefully, some css properties might break the component.`,name:`style`,parent:{fileName:`webcomponents-react/packages/base/dist/internal/types/CommonProps.d.ts`,name:`CommonProps`},required:!1,tags:{},type:{name:`CSSProperties`}},waitForDefine:{defaultValue:null,declarations:[{fileName:`webcomponents-react/packages/base/dist/internal/wrapper/withWebComponent.d.ts`,name:`WithWebComponentPropTypes`}],description:`Defines whether the component should wait for the underlying custom element of the web component to be defined. This can be useful, for example, for using instance methods when mounting the component.
+
+__Note:__ This adds a rendering cycle to your component.`,name:`waitForDefine`,parent:{fileName:`webcomponents-react/packages/base/dist/internal/wrapper/withWebComponent.d.ts`,name:`WithWebComponentPropTypes`},required:!1,tags:{},type:{name:`enum`,raw:`boolean`,value:[{value:`false`},{value:`true`}]}}},tags:{since:`[1.0.0](https://github.com/UI5/webcomponents/releases/tag/v1.0.0) of __@ui5/webcomponents__.`}}}catch{}})))()}var de=t({Default:()=>Z,__namedExportsOrder:()=>Q,default:()=>X}),J,Y,X,Z,Q;function $(){return($=e((()=>{C(),J=x(),O(),F(),q(),Y=A(),X={title:`Modals & Popovers / ColorPalettePopover`,component:K,argTypes:{children:{control:{disable:!0}},defaultColor:{control:{type:`color`}}},parameters:{chromatic:{delay:1e3},open:!1},tags:[`package:@ui5/webcomponents`]},Z={render(e){let t=(0,J.useRef)(null),[n,r]=(0,J.useState)(e.open);return(0,J.useEffect)(()=>{r(e.open)},[e.open]),(0,Y.jsxs)(Y.Fragment,{children:[(0,Y.jsx)(S,{onClick:()=>{r(e=>!e)},ref:t,children:`Open ColorPalettePopover`}),(0,Y.jsxs)(K,{...e,opener:t.current,open:n,onClose:t=>{e.onClose(t),r(!1)},children:[(0,Y.jsx)(L,{value:`black`}),(0,Y.jsx)(L,{value:`darkblue`}),(0,Y.jsx)(L,{value:`#444444`}),(0,Y.jsx)(L,{value:`rgb(0,200,0)`}),(0,Y.jsx)(L,{value:`green`}),(0,Y.jsx)(L,{value:`darkred`}),(0,Y.jsx)(L,{value:`yellow`}),(0,Y.jsx)(L,{value:`blue`}),(0,Y.jsx)(L,{value:`cyan`}),(0,Y.jsx)(L,{value:`orange`}),(0,Y.jsx)(L,{value:`#5480e7`}),(0,Y.jsx)(L,{value:`#ff6699`})]})]})}},Q=[`Default`],Z.parameters={...Z.parameters,docs:{...Z.parameters?.docs,source:{originalSource:`{
+  render(args) {
+    const btnRef = useRef(null);
+    const [open, setOpen] = useState(args.open);
+    const onButtonClick = () => {
+      setOpen(prev => !prev);
+    };
+    useEffect(() => {
+      setOpen(args.open);
+    }, [args.open]);
+    return <>
+        <Button onClick={onButtonClick} ref={btnRef}>
+          Open ColorPalettePopover
+        </Button>
+        <ColorPalettePopover {...args} opener={btnRef.current} open={open} onClose={e => {
+        args.onClose(e);
+        setOpen(false);
+      }}>
+          <ColorPaletteItem value="black" />
+          <ColorPaletteItem value="darkblue" />
+          <ColorPaletteItem value="#444444" />
+          <ColorPaletteItem value="rgb(0,200,0)" />
+          <ColorPaletteItem value="green" />
+          <ColorPaletteItem value="darkred" />
+          <ColorPaletteItem value="yellow" />
+          <ColorPaletteItem value="blue" />
+          <ColorPaletteItem value="cyan" />
+          <ColorPaletteItem value="orange" />
+          <ColorPaletteItem value="#5480e7" />
+          <ColorPaletteItem value="#ff6699" />
+        </ColorPalettePopover>
+      </>;
+  }
+}`,...Z.parameters?.docs?.source}}}})))()}export{Z as n,$ as r,de as t};
