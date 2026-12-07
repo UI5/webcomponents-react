@@ -1,10 +1,20 @@
+import '@ui5/webcomponents/dist/features/InputSuggestions.js';
+import type { ComponentProps } from 'react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { AnalyticalTableSelectionMode } from '../../../enums/AnalyticalTableSelectionMode.js';
 import { AnalyticalTableSubComponentsBehavior } from '../../../enums/AnalyticalTableSubComponentsBehavior.js';
 import { Button } from '../../../webComponents/Button/index.js';
+import { ComboBox } from '../../../webComponents/ComboBox/index.js';
+import { ComboBoxItem } from '../../../webComponents/ComboBoxItem/index.js';
+import { Input } from '../../../webComponents/Input/index.js';
+import { MultiComboBox } from '../../../webComponents/MultiComboBox/index.js';
+import { MultiComboBoxItem } from '../../../webComponents/MultiComboBoxItem/index.js';
+import { MultiInput } from '../../../webComponents/MultiInput/index.js';
 import { Panel } from '../../../webComponents/Panel/index.js';
+import { SuggestionItem } from '../../../webComponents/SuggestionItem/index.js';
 import { Tab } from '../../../webComponents/Tab/index.js';
 import { TabContainer } from '../../../webComponents/TabContainer/index.js';
+import { Token } from '../../../webComponents/Token/index.js';
 import { AnalyticalTable } from '../index.js';
 import type { AnalyticalTableColumnDefinition, AnalyticalTableInstance, AnalyticalTablePropTypes } from '../index.js';
 import * as AnalyticalTableHooks from '../pluginHooks/AnalyticalTableHooks.js';
@@ -380,3 +390,99 @@ export const LoadingPlaceholderHarness = (props: Partial<AnalyticalTablePropType
     {...props}
   />
 );
+
+interface CustomFilterPopoverHarnessProps extends Partial<AnalyticalTablePropTypes> {
+  filterControl?: 'MultiComboBox' | 'ComboBox' | 'Input' | 'MultiInput';
+}
+
+export const CustomFilterPopoverHarness = ({
+  filterControl = 'MultiComboBox',
+  ...props
+}: CustomFilterPopoverHarnessProps) => {
+  const columns = useMemo<AnalyticalTableColumnDefinition[]>(
+    () => [
+      {
+        Header: 'Name',
+        accessor: 'name',
+        filter: (rows, columnIds, filterValue) => {
+          const selected = (filterValue as unknown as string[]) ?? [];
+          if (!selected.length) {
+            return rows;
+          }
+          return rows.filter((row) => selected.includes(row.values[columnIds[0]]));
+        },
+        Filter: ({ column }: ComponentProps<NonNullable<AnalyticalTableColumnDefinition['Filter']>>) => {
+          const names = ['Name-0', 'Name-1', 'Name-2'];
+          if (filterControl === 'ComboBox') {
+            return (
+              <ComboBox
+                accessibleName="Name filter"
+                value={column.filterValue?.[0] ?? ''}
+                onChange={(e) => column.setFilter(e.target.value ? [e.target.value] : undefined)}
+              >
+                {names.map((name) => (
+                  <ComboBoxItem key={name} text={name} />
+                ))}
+              </ComboBox>
+            );
+          }
+          if (filterControl === 'MultiInput') {
+            return (
+              <MultiInput
+                accessibleName="Name filter"
+                showSuggestions
+                noTypeahead
+                value=""
+                onChange={(e) => {
+                  if (names.includes(e.target.value)) {
+                    column.setFilter([...new Set([...(column.filterValue ?? []), e.target.value])]);
+                    e.target.value = '';
+                  }
+                }}
+                tokens={(column.filterValue ?? []).map((name) => (
+                  <Token key={name} text={name} />
+                ))}
+              >
+                {names.map((name) => (
+                  <SuggestionItem key={name} text={name} />
+                ))}
+              </MultiInput>
+            );
+          }
+          if (filterControl === 'Input') {
+            return (
+              <Input
+                accessibleName="Name filter"
+                showSuggestions
+                noTypeahead
+                value={column.filterValue?.[0] ?? ''}
+                onChange={(e) => column.setFilter(e.target.value ? [e.target.value] : undefined)}
+              >
+                {names.map((name) => (
+                  <SuggestionItem key={name} text={name} />
+                ))}
+              </Input>
+            );
+          }
+          return (
+            <MultiComboBox
+              accessibleName="Name filter"
+              selectedValues={column.filterValue ?? []}
+              onSelectionChange={(e) => {
+                const values = e.detail.items.map((item) => item.getAttribute('value'));
+                column.setFilter(values.length ? values : undefined);
+              }}
+            >
+              {names.map((name) => (
+                <MultiComboBoxItem key={name} text={name} value={name} />
+              ))}
+            </MultiComboBox>
+          );
+        },
+      },
+      { Header: 'Age', accessor: 'age' },
+    ],
+    [filterControl],
+  );
+  return <AnalyticalTable data={data} columns={columns} filterable sortable {...props} />;
+};

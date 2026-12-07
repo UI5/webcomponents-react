@@ -28,7 +28,6 @@ import { getUi5TagWithSuffix } from '../../../../internal/utils.js';
 import { Icon } from '../../../../webComponents/Icon/index.js';
 import type { ListDomRef } from '../../../../webComponents/List/index.js';
 import { List } from '../../../../webComponents/List/index.js';
-import type { ListItemCustomPropTypes } from '../../../../webComponents/ListItemCustom/index.js';
 import { ListItemCustom } from '../../../../webComponents/ListItemCustom/index.js';
 import { ListItemStandard } from '../../../../webComponents/ListItemStandard/index.js';
 import type { PopoverDomRef, PopoverPropTypes } from '../../../../webComponents/Popover/index.js';
@@ -71,6 +70,12 @@ export const ColumnHeaderModal = (instance: TableInstanceWithPopoverProps) => {
     }
 
     const sortType = e.detail.item.dataset.sort;
+
+    // The filter row carries no `data-sort`; keep the popover open so interactive filter
+    // components (e.g. MultiComboBox) don't close it on every selection.
+    if (!sortType) {
+      return;
+    }
 
     switch (sortType) {
       case 'asc':
@@ -138,7 +143,11 @@ export const ColumnHeaderModal = (instance: TableInstanceWithPopoverProps) => {
     setOpen(false);
   };
 
-  const onAfterOpen = () => {
+  const onAfterOpen: PopoverPropTypes['onOpen'] = (e) => {
+    // Filter controls can emit bubbling open events when their own picker opens.
+    if (e.target !== e.currentTarget) {
+      return;
+    }
     void (listRef.current?.children?.[0] as Ui5DomRef)?.focus();
   };
 
@@ -158,12 +167,6 @@ export const ColumnHeaderModal = (instance: TableInstanceWithPopoverProps) => {
         return PopoverHorizontalAlign.Start;
     }
   })();
-
-  const handleCustomLiKeyDown: ListItemCustomPropTypes['onKeyDown'] = (e) => {
-    if (e.key === 'Enter') {
-      setOpen(false);
-    }
-  };
 
   const handleListKeyDown = (e) => {
     if (e.key !== 'Escape') {
@@ -242,12 +245,7 @@ export const ColumnHeaderModal = (instance: TableInstanceWithPopoverProps) => {
           />
         )}
         {showFilter && (
-          <ListItemCustom
-            type={ListItemType.Active}
-            onKeyDown={handleCustomLiKeyDown}
-            accessibleName={filterText}
-            accessible-role="MenuItem"
-          >
+          <ListItemCustom type={ListItemType.Active} accessibleName={filterText} accessible-role="MenuItem">
             <FlexBox alignItems={FlexBoxAlignItems.Center}>
               <Icon name={iconFilter} className={classNames.filterIcon} mode={IconMode.Decorative} />
               <Text maxLines={1} className={classNames.filterText} id={`${uniqueId}-filter-text`}>

@@ -4,7 +4,7 @@ import type { InputPropTypes } from '../../../../webComponents/Input/index.js';
 import { Input } from '../../../../webComponents/Input/index.js';
 import type { FilterProps } from '../../types/index.js';
 
-export const DefaultFilterComponent = ({ column, accessibleNameRef }: FilterProps) => {
+export const DefaultFilterComponent = ({ column, accessibleNameRef, popoverRef }: FilterProps) => {
   const { setFilter } = column;
   const handleInput: InputPropTypes['onInput'] = useCallback(
     (e) => {
@@ -15,8 +15,10 @@ export const DefaultFilterComponent = ({ column, accessibleNameRef }: FilterProp
   );
 
   const handleKeyDown: InputPropTypes['onKeyDown'] = (e) => {
-    if (e.key !== 'Enter') {
-      stopPropagation(e);
+    stopPropagation(e);
+    // Enter confirms the filter and closes the popover.
+    if (e.key === 'Enter' && popoverRef.current) {
+      popoverRef.current.open = false;
     }
   };
 
