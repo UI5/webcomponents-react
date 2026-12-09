@@ -1,0 +1,12 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{xp as t}from"./iframe-BEPF99e5.js";import{U as n,W as r,_ as i,d as a,r as o}from"./blocks-B9un6j7F.js";import{b as s,f as c,t as l,u}from"./components-D4jLqIlH.js";import{a as d,i as f,n as p,o as m,r as h,t as g}from"./ColumnChartWithTrend.stories-lxhyiGYN.js";import{i as _,n as v,r as y,t as b}from"./LegendConfig-UdD0nFLn.js";function x(e){let t={b:`b`,code:`code`,h2:`h2`,h3:`h3`,...r(),...e.components};return(0,C.jsxs)(C.Fragment,{children:[(0,C.jsx)(a,{of:g}),`
+`,(0,C.jsx)(c,{of:g,isChart:!0}),`
+`,(0,C.jsx)(t.h2,{id:`example`,children:`Example`}),`
+`,(0,C.jsx)(o,{of:p}),`
+`,(0,C.jsx)(s,{of:p}),`
+`,(0,C.jsx)(t.h3,{id:`loading-placeholder`,children:`Loading Placeholder`}),`
+`,(0,C.jsx)(o,{of:h}),`
+`,(0,C.jsx)(y,{of:d,additionalDescription:(0,C.jsxs)(C.Fragment,{children:[(0,C.jsx)(t.b,{children:`Note: `}),`The `,(0,C.jsx)(t.code,{children:`tooltipConfig`}),` is used for both LineChart and ColumnChart.`]})}),`
+`,(0,C.jsx)(b,{of:f}),`
+`,(0,C.jsx)(`br`,{}),`
+`,(0,C.jsx)(`br`,{}),`
+`,(0,C.jsx)(u,{})]})}function S(e={}){let{wrapper:t}={...r(),...e.components};return t?(0,C.jsx)(t,{...e,children:(0,C.jsx)(x,{...e})}):x(e)}var C;function w(){return(w=e((()=>{C=t(),n(),l(),i(),m(),v(),_()})))()}w();export{S as default};
