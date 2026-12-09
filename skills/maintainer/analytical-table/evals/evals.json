@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "We have selectionMode='SingleSelect' on our AnalyticalTable and onRowClick prevents default. But onRowSelect still fires sometimes and not other times. Re-clicking the already-selected row never calls onRowSelect. What's going on?",
-      "expected_output": "Explains that onRowSelect is deferred via instance.pendingSelectEvent and consumed by useSelectionChangeCallback's useEffect after selectedRowIds actually changes. Two consequences: (1) preventDefault/stopPropagation in onRowClick does NOT suppress onRowSelect; (2) onRowSelect is skipped if selectedRowIds didn't actually change. References hooks/useSingleRowStateSelection.ts and hooks/useSelectionChangeCallback.ts.",
+      "expected_output": "Explains that onRowSelect is deferred: the event is stored via setPendingSelectEvent (a WeakMap keyed by the table instance, not an instance field) and consumed by useSelectionChangeCallback's useEffect after selectedRowIds actually changes. Two consequences: (1) preventDefault/stopPropagation in onRowClick does NOT suppress onRowSelect; (2) onRowSelect is skipped if selectedRowIds didn't actually change. References hooks/useSingleRowStateSelection.ts and hooks/useSelectionChangeCallback.ts.",
       "files": []
     },
     {

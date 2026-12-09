@@ -138,6 +138,10 @@ Plugins in `useInstance` overwrite properties directly — e.g., `useSortBy` rep
 - Change detection uses `useMemo` on specific values (the `columns` array, the `data` prop), not on the instance object itself
 - Column objects are shared across `allColumns`, `visibleColumns`, `flatHeaders`, and cells — mutation ensures all references see the same decorated state without rebuilding every data structure
 
+**Identity is stable for the table's lifetime.** Properties change every render, the object never does — so `instance` in a `useEffect` dependency array never triggers the effect, and the instance is a safe `WeakMap` key.
+
+**The instance is spread into renderer props.** `makeRenderer` → `flexRender(Comp, { ...instance, column, ...meta, ...userProps })` (`publicUtils.tsx:198`), so every enumerable instance field is a prop of every Cell/Header. Keep non-plain objects (events, DOM nodes, `window`) off the instance — see SKILL.md "Pipeline / hooks".
+
 ### Dynamic Dependency Injection
 
 Plugins can inject additional dependencies into `useMemo` arrays via `*Deps` hooks:
