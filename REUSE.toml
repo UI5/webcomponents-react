@@ -1,6 +1,5 @@
 version = 1
 SPDX-PackageName = "UI5 Web Components for React"
-SPDX-PackageSupplier = "ui5-webcomponents-react@sap.com"
 SPDX-PackageDownloadLocation = "https://github.com/UI5/webcomponents-react"
 
 [[annotations]]

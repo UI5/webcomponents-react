@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { ObjectPageMode } from '../../../enums/ObjectPageMode.js';
+import { Button } from '../../../webComponents/Button/index.js';
 import { Link } from '../../../webComponents/Link/index.js';
 import { MessageStrip } from '../../../webComponents/MessageStrip/index.js';
 import { Title } from '../../../webComponents/Title/index.js';
@@ -122,6 +124,124 @@ export const ObjectPageHeaderTwitchTestComp = () => {
   );
 };
 
+// Differing-height title (wrapping expanded vs one-line snapped) so topHeaderHeight changes between collapse states.
+export const ObjectPageHeaderTwitchWrappingTitleTestComp = ({
+  contentHeightOffset = 150,
+  variant = 'wrapping',
+  includeShortSection = false,
+}: {
+  contentHeightOffset?: number;
+  variant?: 'wrapping' | 'expandedContent' | 'tallSnapped' | 'growingSnapped';
+  includeShortSection?: boolean;
+}) => {
+  let title = (
+    <ObjectPageTitle
+      header={<Title>An example ObjectPage demo that shows some bug, please scroll down to reproduce</Title>}
+      snappedHeader={
+        <Title wrappingType="None">
+          An example ObjectPage demo that shows some bug, please scroll down to reproduce
+        </Title>
+      }
+      subHeader="Updated on 11/10/2026, 1:49 PM, created by xxxx"
+    />
+  );
+  if (variant === 'expandedContent') {
+    title = (
+      <ObjectPageTitle header="Title" expandedContent={<div style={{ height: 100 }}>Expanded information</div>} />
+    );
+  } else if (variant === 'tallSnapped' || variant === 'growingSnapped') {
+    title = (
+      <ObjectPageTitle
+        header={<div style={{ height: variant === 'tallSnapped' ? 300 : 100 }}>Expanded title</div>}
+        snappedHeader={<div style={{ height: 200 }}>Snapped title</div>}
+      />
+    );
+  }
+  return (
+    <ObjectPage
+      mode={ObjectPageMode.IconTabBar}
+      style={{ height: '100vh' }}
+      titleArea={title}
+      headerArea={
+        <ObjectPageHeader>
+          <div>Priority: Very High</div>
+          <div>Status: Sent</div>
+        </ObjectPageHeader>
+      }
+    >
+      <ObjectPageSection titleText="Discussion" id="discussion" aria-label="Discussion">
+        <div
+          style={{
+            height: `calc(100vh - ${contentHeightOffset}px)`,
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'lightblue',
+          }}
+        >
+          <div>Scroll me down to see the bottom</div>
+          <div style={{ marginTop: 'auto' }}>Bottom content</div>
+        </div>
+      </ObjectPageSection>
+      <ObjectPageSection titleText="Details" id="details" aria-label="Details">
+        <div style={{ height: '1500px', width: '100%', background: 'lightsalmon' }}>Details content</div>
+      </ObjectPageSection>
+      {includeShortSection && (
+        <ObjectPageSection titleText="Short" id="short">
+          <div style={{ height: 40 }}>Short content</div>
+        </ObjectPageSection>
+      )}
+    </ObjectPage>
+  );
+};
+
+export const ObjectPageTitleRefAndFormTestComp = () => {
+  const titleRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const [snapped, setSnapped] = useState(true);
+  return (
+    <form>
+      <button type="button" onClick={() => setSnapped((value) => !value)}>
+        Toggle snapped title
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          titleRef.current?.focus();
+        }}
+      >
+        Focus title
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          fieldRef.current?.focus();
+        }}
+      >
+        Focus field
+      </button>
+      <ObjectPage
+        mode={ObjectPageMode.IconTabBar}
+        style={{ height: 700 }}
+        titleArea={
+          <ObjectPageTitle
+            ref={titleRef}
+            tabIndex={0}
+            header="Expanded title"
+            snappedHeader={snapped ? 'Snapped title' : undefined}
+          >
+            <input ref={fieldRef} name="title-field" required aria-label="Title field" />
+          </ObjectPageTitle>
+        }
+        headerArea={<ObjectPageHeader>Header content</ObjectPageHeader>}
+      >
+        <ObjectPageSection id="section" titleText="Section">
+          <div style={{ height: 1000 }}>Content</div>
+        </ObjectPageSection>
+      </ObjectPage>
+    </form>
+  );
+};
+
 // IconTabBar + non-fitContent sections: after collapsing the header and switching to a section shorter than the
 // viewport, the top header spacer must not remain as dead space above the section (it can't be scrolled away).
 // A tall section keeps the spacer so scroll-up can re-expand the collapsed header.
@@ -199,6 +319,27 @@ export const ObjectPageSingleSectionIconTabBarTestComp = () => {
     <ObjectPage mode={ObjectPageMode.IconTabBar}>
       <ObjectPageSection id="single" titleText="Single section">
         Single section content
+      </ObjectPageSection>
+    </ObjectPage>
+  );
+};
+
+// Focusable element in the first section + enough content to scroll it out of view (tab-return scroll test).
+export const ObjectPageTabReturnScrollTestComp = () => {
+  return (
+    <ObjectPage
+      style={{ height: '500px' }}
+      titleArea={<ObjectPageTitle header={<Title>Denise Smith</Title>} snappedHeader={<Title>Denise Smith</Title>} />}
+    >
+      <ObjectPageSection titleText="First" id="first" aria-label="First">
+        <Button id="focus-target">Focus me</Button>
+        <div style={{ height: '120px', width: '100%', background: 'lightblue' }} />
+      </ObjectPageSection>
+      <ObjectPageSection titleText="Second" id="second" aria-label="Second">
+        <div style={{ height: '1200px', width: '100%', background: 'lightyellow' }} />
+      </ObjectPageSection>
+      <ObjectPageSection titleText="Third" id="third" aria-label="Third">
+        <div style={{ height: '1200px', width: '100%', background: 'orange' }} />
       </ObjectPageSection>
     </ObjectPage>
   );
