@@ -274,11 +274,6 @@ export interface TableInstance {
   visibleColumns: ColumnType[];
   visibleColumnsWidth?: number[];
   webComponentsReactProperties: WCRPropertiesType;
-  pendingSelectEvent?: {
-    event: Event;
-    row?: RowType;
-    selectAll?: boolean;
-  };
   rawColumnSizing?: Map<
     string,
     { width: number | undefined; minWidth: number | undefined; maxWidth: number | undefined }

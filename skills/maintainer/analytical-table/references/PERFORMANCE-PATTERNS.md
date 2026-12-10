@@ -93,8 +93,9 @@ Hooks attach properties directly to `instance`:
 instance.virtualRowsRange = rowVirtualizer.range;
 instance.rawColumnSizing = new Map(); // see REACT-TABLE-PIPELINE.md "Safe Mutation Pattern"
 instance.visibleColumnsWidth = [...];
-instance.pendingSelectEvent = { event, row }; // consumed by useSelectionChangeCallback's useEffect
 ```
+
+Only plain data belongs on the instance: it is spread into every Cell/Header's props (`makeRenderer`), so each field adds per-cell prop-diff work and, for events/DOM/`window`, a crash path in React dev (see SKILL.md "Pipeline / hooks"). The pending `onRowSelect` event is therefore kept in a `WeakMap<TableInstance, …>` (`setPendingSelectEvent` in `hooks/useSelectionChangeCallback.ts`), not on the instance.
 
 ## Canvas-Based Text Measurement
 
