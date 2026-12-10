@@ -6,7 +6,12 @@ import { Panel } from '../../../webComponents/Panel/index.js';
 import { Tab } from '../../../webComponents/Tab/index.js';
 import { TabContainer } from '../../../webComponents/TabContainer/index.js';
 import { AnalyticalTable } from '../index.js';
-import type { AnalyticalTableColumnDefinition, AnalyticalTableInstance, AnalyticalTablePropTypes } from '../index.js';
+import type {
+  AnalyticalTableCellInstance,
+  AnalyticalTableColumnDefinition,
+  AnalyticalTableInstance,
+  AnalyticalTablePropTypes,
+} from '../index.js';
 import * as AnalyticalTableHooks from '../pluginHooks/AnalyticalTableHooks.js';
 import type {
   AnalyticalTableStickyAutoToggleDetail,
@@ -380,3 +385,44 @@ export const LoadingPlaceholderHarness = (props: Partial<AnalyticalTablePropType
     {...props}
   />
 );
+
+// React (dev) walks props up to depth 3 for its performance tracks; reaching `window` there exposes `window.top`.
+const reachesWindow = (value: unknown, depth = 0): boolean => {
+  if (value === window) {
+    return true;
+  }
+  if (depth >= 3 || value === null || typeof value !== 'object') {
+    return false;
+  }
+  return Object.keys(value).some((key) => key[0] !== '_' && reachesWindow(value[key], depth + 1));
+};
+
+const propsLeakCheckColumns: AnalyticalTableColumnDefinition[] = [
+  {
+    Header: 'Name',
+    accessor: 'name',
+    Cell: (props: AnalyticalTableCellInstance) => (
+      <span data-testid={`cell-${props.row.id}`} data-props-reach-window={String(reachesWindow(props))}>
+        {props.value}
+      </span>
+    ),
+  },
+  { Header: 'Age', accessor: 'age' },
+];
+
+export const CellPropsEventLeakHarness = ({ selectionMode }: Pick<AnalyticalTablePropTypes, 'selectionMode'>) => {
+  const [selectCount, setSelectCount] = useState(0);
+  return (
+    <>
+      <span data-testid="select-count">{selectCount}</span>
+      <AnalyticalTable
+        columns={propsLeakCheckColumns}
+        data={data}
+        selectionMode={selectionMode}
+        onRowSelect={() => {
+          setSelectCount((prev) => prev + 1);
+        }}
+      />
+    </>
+  );
+};

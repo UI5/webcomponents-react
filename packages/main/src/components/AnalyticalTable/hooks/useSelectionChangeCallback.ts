@@ -16,10 +16,26 @@ import {
   ROW_SELECTED_MULTI_FILTERED,
 } from '../../../i18n/i18n-defaults.js';
 import { ensurePluginOrder } from '../react-table/index.js';
-import type { AnalyticalTablePropTypes, ReactTableHooks, TableInstance } from '../types/index.js';
+import type { AnalyticalTablePropTypes, ReactTableHooks, RowType, TableInstance } from '../types/index.js';
 
 type OnRowSelectEvent = Parameters<NonNullable<AnalyticalTablePropTypes['onRowSelect']>>[0];
 type OnRowSelectDetail = OnRowSelectEvent['detail'];
+
+interface PendingSelectEvent {
+  event: Event;
+  row?: RowType;
+  selectAll?: boolean;
+}
+
+// Kept off the instance, as the instance is spread into Cell/Header props and React (dev) walks props (`event.view.top` throws in cross-origin iframes).
+const pendingSelectEvents = new WeakMap<TableInstance, PendingSelectEvent>();
+
+/**
+ * Stores the event that triggered a selection change, `onRowSelect` is fired with it once `selectedRowIds` is updated.
+ */
+export const setPendingSelectEvent = (instance: TableInstance, pendingSelectEvent: PendingSelectEvent) => {
+  pendingSelectEvents.set(instance, pendingSelectEvent);
+};
 
 // debounce announce to prevent excessive successive announcements
 const debouncedAnnounce = debounce((announcement: string) => {
@@ -37,16 +53,12 @@ const useInstance = (instance: TableInstance) => {
 
   const prevSelectedRowIdsRef = useRef(selectedRowIds);
 
-  // react-table instance is intentionally mutable
-  // eslint-disable-next-line react-hooks/immutability
   useEffect(() => {
-    const pendingEvent = instance.pendingSelectEvent;
+    const pendingEvent = pendingSelectEvents.get(instance);
 
     // Only fire callback if there's a pending event and selection changed
     if (pendingEvent && prevSelectedRowIdsRef.current !== selectedRowIds) {
-      // Clear pending event - instance is mutable
-      // eslint-disable-next-line react-hooks/immutability
-      instance.pendingSelectEvent = undefined;
+      pendingSelectEvents.delete(instance);
 
       const { event: e, row: eventRow, selectAll } = pendingEvent;
       const row = eventRow ? rowsById[eventRow.id] : undefined;
