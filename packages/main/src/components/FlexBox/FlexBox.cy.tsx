@@ -12,18 +12,21 @@ describe('FlexBox', () => {
           <span>Test 1</span>
         </FlexBox>,
       );
-      let cssVal;
+      // Chromium serializes computed `flex-start`/`flex-end` as `flow-start`/`flow-end`, so accept both.
+      let cssVals;
       switch (val) {
         case 'Start':
-          cssVal = 'flex-start';
+          cssVals = ['flex-start', 'flow-start'];
           break;
         case 'End':
-          cssVal = 'flex-end';
+          cssVals = ['flex-end', 'flow-end'];
           break;
         default:
-          cssVal = camelToKebabCase(lowercaseFirstLetter(val));
+          cssVals = [camelToKebabCase(lowercaseFirstLetter(val))];
       }
-      cy.findByTestId('flexbox').should('have.css', 'justify-content', cssVal);
+      cy.findByTestId('flexbox').should(($el) => {
+        expect(cssVals).to.include($el.css('justify-content'));
+      });
     });
   });
 
@@ -34,18 +37,21 @@ describe('FlexBox', () => {
           <span>Test 1</span>
         </FlexBox>,
       );
-      let cssVal;
+      // Chromium serializes computed `flex-start`/`flex-end` as `flow-start`/`flow-end`, so accept both.
+      let cssVals;
       switch (val) {
         case 'Start':
-          cssVal = 'flex-start';
+          cssVals = ['flex-start', 'flow-start'];
           break;
         case 'End':
-          cssVal = 'flex-end';
+          cssVals = ['flex-end', 'flow-end'];
           break;
         default:
-          cssVal = camelToKebabCase(lowercaseFirstLetter(val));
+          cssVals = [camelToKebabCase(lowercaseFirstLetter(val))];
       }
-      cy.findByTestId('flexbox').should('have.css', 'align-items', cssVal);
+      cy.findByTestId('flexbox').should(($el) => {
+        expect(cssVals).to.include($el.css('align-items'));
+      });
     });
   });
 

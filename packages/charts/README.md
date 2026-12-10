@@ -16,7 +16,7 @@ If you have questions or concerns, please raise them in the [deprecation announc
 
 ### SAP Inner-Source alternative
 
-If you have access to SAP-internal systems, a drop-in replacement is available [`here`](https://url.sap/ldfa34).
+An SAP-internal drop-in replacement is available.
 
 ## Installation
 
