@@ -3,6 +3,7 @@ import { AnalyticalTableSelectionMode } from '../../../enums/AnalyticalTableSele
 import { CheckBox } from '../../../webComponents/CheckBox/index.js';
 import type { ReactTableHooks, TableInstance } from '../types/index.js';
 import { getSelectionColumnWidth } from '../util/index.js';
+import { setPendingSelectEvent } from './useSelectionChangeCallback.js';
 /*
  * COMPONENTS
  */
@@ -67,7 +68,7 @@ const headerProps = (props, { instance }: { instance: TableInstance }) => {
         props.onClick(e);
       }
       if (typeof onRowSelect === 'function') {
-        instance.pendingSelectEvent = { event: e, row: undefined, selectAll: true };
+        setPendingSelectEvent(instance, { event: e, row: undefined, selectAll: true });
       }
       toggleAllRowsSelected(!isAllRowsSelected);
     };

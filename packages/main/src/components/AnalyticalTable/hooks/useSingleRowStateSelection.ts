@@ -3,6 +3,7 @@ import { AnalyticalTableSelectionBehavior } from '../../../enums/AnalyticalTable
 import { AnalyticalTableSelectionMode } from '../../../enums/AnalyticalTableSelectionMode.js';
 import { getTagNameWithoutScopingSuffix } from '../../../internal/utils.js';
 import type { ReactTableHooks, RowType, TableInstance } from '../types/index.js';
+import { setPendingSelectEvent } from './useSelectionChangeCallback.js';
 
 const getRowProps = (rowProps, { row, instance }: { row: RowType; instance: TableInstance }) => {
   const { webComponentsReactProperties, toggleRowSelected, selectedFlatRows } = instance;
@@ -49,8 +50,7 @@ const getRowProps = (rowProps, { row, instance }: { row: RowType; instance: Tabl
     }
 
     if (typeof onRowSelect === 'function') {
-      // Store pending event on table instance
-      instance.pendingSelectEvent = { event: e, row };
+      setPendingSelectEvent(instance, { event: e, row });
     }
 
     toggleRowSelected(row.id);
