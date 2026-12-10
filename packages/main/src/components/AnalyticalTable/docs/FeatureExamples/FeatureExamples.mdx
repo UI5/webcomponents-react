@@ -49,7 +49,15 @@ const TableWithNavigationIndicators = () => {
 
 ## Custom Column Filtering
 
-Define custom filter functions and filter UIs per column via the `filter` and `Filter` column options. `filter` receives `(rows, accessor, filterValue)` and returns filtered rows. `Filter` renders a custom component inside the column header popover. Alternatively, register shared filter types via `reactTableOptions.filterTypes` and reference them by key.
+Define custom filter logic and filter UIs per column via the `filter` and `Filter` column options.
+
+- **`filter`** accepts a built-in filter type (e.g. `'text'`, `'exactText'`, `'includesValue'`) or a function that receives `(rows, accessor, filterValue)` and returns the filtered rows. Alternatively, register shared filter types via `reactTableOptions.filterTypes` and reference them by key.
+- **`Filter`** renders a custom component inside the column header popover. It receives the following props:
+  - `column`: the column instance. Read the current value via `column.filterValue` and update it via `column.setFilter(value)`. Passing `undefined` removes the filter.
+  - `popoverRef`: a ref to the header popover.
+  - `accessibleNameRef`: pass it to your control's `accessibleNameRef` so it is labelled by the "Filter" text.
+
+**Closing the popover:** The popover stays open while the user interacts with a custom filter, e.g. when selecting items in a `MultiComboBox`. To close it programmatically, set `popoverRef.current.open = false`. The "Submit on Enter" column shows this: it applies the filter and closes the popover only when <kbd>Enter</kbd> is pressed.
 
 <Canvas sourceState="none" of={FeatureStories.CustomFilter} />
 
@@ -60,41 +68,179 @@ Define custom filter functions and filter UIs per column via the `filter` and `F
 <summary>Show Code</summary>
 
 ```jsx
+const data = [
+  { name: 'Alpha', date: '2026-12-01' },
+  { name: 'Bravo', date: '2026-12-02' },
+  { name: 'Charlie', date: '2026-12-03' },
+  { name: 'Delta', date: '2026-12-04' },
+  { name: 'Echo', date: '2026-12-05' },
+  { name: 'Foxtrot', date: '2026-12-06' },
+  { name: 'Golf', date: '2026-12-07' },
+  { name: 'Hotel', date: '2026-12-08' },
+];
+
+const names = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel'];
+
 const filterFn = (rows, accessor, filterValue) => {
-  if (filterValue.length > 0) {
-    return rows.filter((row) => {
-      const rowVal = row.values[accessor];
-      return filterValue.some((item) => rowVal.includes(item));
-    });
+  if (filterValue?.length > 0) {
+    return rows.filter((row) => filterValue.includes(row.values[accessor]));
   }
   return rows;
 };
 
 const columns = [
+  // no `Filter` defined: the default Input filter is used
+  { Header: 'Default Input', id: 'defaultInput', accessor: 'name' },
   {
-    Header: 'Custom Column Filter',
+    Header: 'Submit on Enter',
+    id: 'submitOnEnter',
     accessor: 'name',
-    filter: filterFn,
-    Filter: ({ column }) => {
-      const firstNames = ['Carl', 'Dan', 'Rose', 'Susanne'];
-      return (
-        <MultiComboBox
-          onSelectionChange={(e) => {
-            column.setFilter(e.detail.items.map((item) => item.getAttribute('text')));
-          }}
-        >
-          {firstNames.map((item) => {
-            const isSelected = column?.filterValue?.some((filterVal) => filterVal.includes(item));
-            return <MultiComboBoxItem text={item} key={item} selected={isSelected} />;
-          })}
-        </MultiComboBox>
-      );
-    }
+    filter: 'text',
+    // applies the filter only on Enter and closes the popover via `popoverRef`
+    Filter: ({ column, popoverRef }) => (
+      <Input
+        accessibleName="Submit on Enter filter"
+        value={column.filterValue ?? ''}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            column.setFilter(e.currentTarget.value || undefined);
+            popoverRef.current.open = false;
+          }
+        }}
+      />
+    ),
   },
-  { Header: 'Age', accessor: 'age' }
+  {
+    Header: 'MultiComboBox',
+    id: 'multiComboBox',
+    accessor: 'name',
+    // custom filter function
+    filter: filterFn,
+    Filter: ({ column }) => (
+      <MultiComboBox
+        accessibleName="MultiComboBox filter"
+        selectedValues={column.filterValue ?? []}
+        onSelectionChange={(e) => {
+          const values = e.detail.items.map((item) => item.getAttribute('value'));
+          column.setFilter(values.length ? values : undefined);
+        }}
+      >
+        {names.map((name) => (
+          <MultiComboBoxItem key={name} text={name} value={name} />
+        ))}
+      </MultiComboBox>
+    ),
+  },
+  {
+    Header: 'Select',
+    id: 'select',
+    accessor: 'name',
+    // built-in filter type
+    filter: 'exactText',
+    Filter: ({ column }) => (
+      <Select
+        accessibleName="Select filter"
+        value={column.filterValue ?? ''}
+        onChange={(e) => column.setFilter(e.detail.selectedOption.value || undefined)}
+      >
+        <Option value="">All names</Option>
+        {names.map((name) => (
+          <Option key={name} value={name}>
+            {name}
+          </Option>
+        ))}
+      </Select>
+    ),
+  },
+  {
+    Header: 'MultiInput',
+    id: 'multiInput',
+    accessor: 'name',
+    filter: 'includesValue',
+    Filter: ({ column }) => (
+      <MultiInput
+        accessibleName="MultiInput filter"
+        showSuggestions
+        value=""
+        onChange={(e) => {
+          if (names.includes(e.target.value)) {
+            column.setFilter([...new Set([...(column.filterValue ?? []), e.target.value])]);
+            e.target.value = '';
+          }
+        }}
+        onTokenDelete={(e) => {
+          const deleted = e.detail.tokens.map((token) => token.text);
+          const values = (column.filterValue ?? []).filter((name) => !deleted.includes(name));
+          column.setFilter(values.length ? values : undefined);
+        }}
+        tokens={(column.filterValue ?? []).map((name) => (
+          <Token key={name} text={name} />
+        ))}
+      >
+        {names.map((name) => (
+          <SuggestionItem key={name} text={name} />
+        ))}
+      </MultiInput>
+    ),
+  },
+  {
+    Header: 'Suggestions',
+    id: 'suggestions',
+    accessor: 'name',
+    filter: 'exactText',
+    Filter: ({ column }) => (
+      // requires `import '@ui5/webcomponents/dist/features/InputSuggestions.js';`
+      <Input
+        accessibleName="Suggestions filter"
+        showSuggestions
+        value={column.filterValue ?? ''}
+        onChange={(e) => column.setFilter(e.target.value || undefined)}
+      >
+        {names.map((name) => (
+          <SuggestionItem key={name} text={name} />
+        ))}
+      </Input>
+    ),
+  },
+  {
+    Header: 'ComboBox',
+    id: 'comboBox',
+    accessor: 'name',
+    filter: 'exactText',
+    Filter: ({ column }) => (
+      <ComboBox
+        accessibleName="ComboBox filter"
+        value={column.filterValue ?? ''}
+        onChange={(e) => column.setFilter(e.target.value || undefined)}
+      >
+        {names.map((name) => (
+          <ComboBoxItem key={name} text={name} />
+        ))}
+      </ComboBox>
+    ),
+  },
+  {
+    Header: 'DatePicker',
+    accessor: 'date',
+    filter: 'exactText',
+    Filter: ({ column }) => (
+      <DatePicker
+        accessibleName="DatePicker filter"
+        formatPattern="yyyy-MM-dd"
+        minDate="2026-12-01"
+        maxDate="2026-12-08"
+        value={column.filterValue ?? ''}
+        onChange={(e) => {
+          if (e.detail.valid) {
+            column.setFilter(e.detail.value || undefined);
+          }
+        }}
+      />
+    ),
+  },
 ];
 
-<AnalyticalTable columns={columns} data={data} filterable />
+<AnalyticalTable columns={columns} data={data} filterable sortable groupable visibleRows={3} minRows={3} />
 ```
 
 </details>

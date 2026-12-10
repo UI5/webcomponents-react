@@ -71,8 +71,8 @@ export const ColumnHeaderModal = (instance: TableInstanceWithPopoverProps) => {
 
     const sortType = e.detail.item.dataset.sort;
 
-    // The filter row carries no `data-sort`; keep the popover open so interactive filter
-    // components (e.g. MultiComboBox) don't close it on every selection.
+    // Only sort/group items carry `data-sort`. Everything else is the filter row or a list item nested
+    // inside the filter (e.g. MultiComboBox options, whose press bubbles to this list); keep the popover open.
     if (!sortType) {
       return;
     }

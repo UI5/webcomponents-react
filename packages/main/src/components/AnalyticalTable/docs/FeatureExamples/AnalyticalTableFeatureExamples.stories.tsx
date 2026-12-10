@@ -24,6 +24,7 @@ import { ComboBoxItem } from '../../../../webComponents/ComboBoxItem/index.js';
 import { DatePicker } from '../../../../webComponents/DatePicker/index.js';
 import { Dialog } from '../../../../webComponents/Dialog/index.js';
 import { IllustratedMessage } from '../../../../webComponents/IllustratedMessage/index.js';
+import type { InputDomRef } from '../../../../webComponents/Input/index.js';
 import { Input } from '../../../../webComponents/Input/index.js';
 import { MultiComboBox } from '../../../../webComponents/MultiComboBox/index.js';
 import { MultiComboBoxItem } from '../../../../webComponents/MultiComboBoxItem/index.js';
@@ -40,7 +41,6 @@ import { FlexBox } from '../../../FlexBox/index.js';
 import { ObjectStatus } from '../../../ObjectStatus/index.js';
 import type { AnalyticalTableColumnDefinition, AnalyticalTablePropTypes } from '../../index.js';
 import { AnalyticalTable } from '../../index.js';
-import * as AnalyticalTableHooks from '../../pluginHooks/AnalyticalTableHooks.js';
 import meta from '../AnalyticalTable.stories.js';
 
 const recipesMeta = {
@@ -70,71 +70,71 @@ export const NavigationIndicator: Story = {
 
 export const CustomFilter: Story = {
   args: {
-    data: dataLarge,
-    filterable: true,
-  },
-  render: (args) => {
-    const filterFn = useCallback((rows, accessor, filterValue) => {
-      if (filterValue.length > 0) {
-        return rows.filter((row) => {
-          const rowVal = row.values[accessor];
-          return !!filterValue.some((item) => rowVal.includes(item));
-        });
-      }
-      return rows;
-    }, []);
-    const columns: AnalyticalTableColumnDefinition[] = useMemo(
-      () => [
-        {
-          Header: 'Custom Column Filter',
-          accessor: 'name',
-          filter: filterFn,
-          Filter: ({ column }) => {
-            const firstNames = ['Carl', 'Dan', 'Rose', 'Susanne'];
-            return (
-              <MultiComboBox
-                placeholder="Filter Names"
-                selectedValues={column.filterValue ?? []}
-                onSelectionChange={(e) => {
-                  column.setFilter(e.detail.items.map((item) => item.getAttribute('value')));
-                }}
-              >
-                {firstNames.map((item) => (
-                  <MultiComboBoxItem text={item} value={item} key={item} />
-                ))}
-              </MultiComboBox>
-            );
-          },
-        },
-        {
-          Header: 'Age',
-          accessor: 'age',
-        },
-      ],
-      [],
-    );
-    return <AnalyticalTable {...args} columns={columns} />;
-  },
-};
-
-export const CustomFilterInputs: Story = {
-  args: {
     data: [
       { name: 'Alpha', date: '2026-12-01' },
       { name: 'Bravo', date: '2026-12-02' },
       { name: 'Charlie', date: '2026-12-03' },
+      { name: 'Delta', date: '2026-12-04' },
+      { name: 'Echo', date: '2026-12-05' },
+      { name: 'Foxtrot', date: '2026-12-06' },
+      { name: 'Golf', date: '2026-12-07' },
+      { name: 'Hotel', date: '2026-12-08' },
     ],
     filterable: true,
     sortable: true,
     groupable: true,
     visibleRows: 3,
+    minRows: 3,
   },
   render: (args) => {
-    const tableHooks = useMemo(() => [AnalyticalTableHooks.useStickyColumns()], []);
+    const filterFn = useCallback((rows, accessor, filterValue) => {
+      if (filterValue?.length > 0) {
+        return rows.filter((row) => filterValue.includes(row.values[accessor]));
+      }
+      return rows;
+    }, []);
     const columns = useMemo<AnalyticalTableColumnDefinition[]>(() => {
-      const names = ['Alpha', 'Bravo', 'Charlie'];
+      const names = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel'];
       return [
         { Header: 'Default Input', id: 'defaultInput', accessor: 'name' },
+        {
+          Header: 'Submit on Enter',
+          id: 'submitOnEnter',
+          accessor: 'name',
+          filter: 'text',
+          Filter: ({ column, popoverRef }) => (
+            <Input
+              accessibleName="Submit on Enter filter"
+              value={column.filterValue ?? ''}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  column.setFilter((e.currentTarget as InputDomRef).value || undefined);
+                  popoverRef.current.open = false;
+                }
+              }}
+            />
+          ),
+        },
+        {
+          Header: 'MultiComboBox',
+          id: 'multiComboBox',
+          accessor: 'name',
+          filter: filterFn,
+          Filter: ({ column }) => (
+            <MultiComboBox
+              accessibleName="MultiComboBox filter"
+              selectedValues={column.filterValue ?? []}
+              onSelectionChange={(e) => {
+                const values = e.detail.items.map((item) => item.getAttribute('value'));
+                column.setFilter(values.length ? values : undefined);
+              }}
+            >
+              {names.map((name) => (
+                <MultiComboBoxItem key={name} text={name} value={name} />
+              ))}
+            </MultiComboBox>
+          ),
+        },
         {
           Header: 'Select',
           id: 'select',
@@ -230,7 +230,7 @@ export const CustomFilterInputs: Story = {
               accessibleName="DatePicker filter"
               formatPattern="yyyy-MM-dd"
               minDate="2026-12-01"
-              maxDate="2026-12-03"
+              maxDate="2026-12-08"
               value={column.filterValue ?? ''}
               onChange={(e) => {
                 if (e.detail.valid) {
@@ -241,8 +241,8 @@ export const CustomFilterInputs: Story = {
           ),
         },
       ];
-    }, []);
-    return <AnalyticalTable {...args} columns={columns} tableHooks={tableHooks} />;
+    }, [filterFn]);
+    return <AnalyticalTable {...args} columns={columns} />;
   },
 };
 
