@@ -1,0 +1,5 @@
+import{n as e,r as t}from"./rolldown-runtime-DUjHZjTj.js";import{er as n,tr as r,xp as i}from"./iframe-C7W08Fob.js";import{n as a,t as o}from"./employee-Dhv6wvqs.js";import{i as s,n as c,r as l,t as u}from"./MessageStrip-DCKXs9Xf.js";var d=t({Default:()=>m,WithIcon:()=>h,__namedExportsOrder:()=>g,default:()=>p}),f,p,m,h,g;function _(){return(_=e((()=>{s(),a(),r(),c(),f=i(),p={title:`Data Display / MessageStrip`,component:u,argTypes:{children:{control:`text`},icon:{control:{disable:!0}}},args:{design:l.Information,children:`MessageStrip Text`},tags:[`package:@ui5/webcomponents`]},m={},h={args:{icon:(0,f.jsx)(n,{name:o})}},g=[`Default`,`WithIcon`],m.parameters={...m.parameters,docs:{...m.parameters?.docs,source:{originalSource:`{}`,...m.parameters?.docs?.source}}},h.parameters={...h.parameters,docs:{...h.parameters?.docs,source:{originalSource:`{
+  args: {
+    icon: <Icon name={employeeIcon} />
+  }
+}`,...h.parameters?.docs?.source}}}})))()}export{_ as i,d as n,h as r,m as t};
