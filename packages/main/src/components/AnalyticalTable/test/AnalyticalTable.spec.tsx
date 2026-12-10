@@ -5,6 +5,7 @@ import { AnalyticalTableSelectionMode } from '../../../enums/AnalyticalTableSele
 import { AnalyticalTableSubComponentsBehavior } from '../../../enums/AnalyticalTableSubComponentsBehavior.js';
 import type { AnalyticalTableColumnDefinition } from '../index.js';
 import type {
+  CellPropsEventLeakHarness,
   ScrollOffsetAfterFilterHarness,
   StickyHarness,
   SubComponentResizeHarness,
@@ -609,4 +610,30 @@ test.describe('AnalyticalTable subcomponents — ResizeObserver loop', () => {
 
     expect(await getErrors()).toEqual([]);
   });
+});
+
+test.describe('AnalyticalTable — selection event not leaked into Cell props', () => {
+  // React (dev) logs changed props and walks into `event.view.top`, which throws in cross-origin iframes.
+  for (const selectionMode of [AnalyticalTableSelectionMode.Single, AnalyticalTableSelectionMode.Multiple]) {
+    test(`row & select-all click (${selectionMode})`, async ({ mount, page }) => {
+      await mount<typeof CellPropsEventLeakHarness>('AnalyticalTable/CellPropsEventLeakHarness', { selectionMode });
+      const firstCell = page.getByTestId('cell-0');
+      const selectCount = page.getByTestId('select-count');
+      await expect(firstCell).toHaveAttribute('data-props-reach-window', 'false');
+
+      await page.getByText('Name-1', { exact: true }).click();
+      await expect(selectCount).toHaveText('1');
+      await expect(firstCell).toHaveAttribute('data-props-reach-window', 'false');
+
+      await page.getByText('Name-2', { exact: true }).click();
+      await expect(selectCount).toHaveText('2');
+      await expect(firstCell).toHaveAttribute('data-props-reach-window', 'false');
+
+      if (selectionMode === AnalyticalTableSelectionMode.Multiple) {
+        await page.locator('[data-column-id="__ui5wcr__internal_selection_column"]').first().click();
+        await expect(selectCount).toHaveText('3');
+        await expect(firstCell).toHaveAttribute('data-props-reach-window', 'false');
+      }
+    });
+  }
 });
