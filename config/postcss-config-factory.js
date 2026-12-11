@@ -17,13 +17,9 @@ export function postcssConfigFactory(packageName) {
         globalModulePaths: [/\/\w+(?!\.module)\.css$/],
       }),
       cssnano({
-        preset: [
-          'default',
-          {
-            mergeLonghand: false, // https://github.com/cssnano/cssnano/issues/675
-            mergeRules: false, // https://github.com/cssnano/cssnano/issues/730
-          },
-        ],
+        options: {
+          merge: { rules: false }, // https://github.com/cssnano/cssnano/issues/730
+        },
       }),
       postcssCSStoESM({ toReplace: 'src', packageName }),
     ],
