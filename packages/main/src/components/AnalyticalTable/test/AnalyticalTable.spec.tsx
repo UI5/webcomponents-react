@@ -6,6 +6,7 @@ import { AnalyticalTableSubComponentsBehavior } from '../../../enums/AnalyticalT
 import type { AnalyticalTableColumnDefinition } from '../index.js';
 import type {
   CellPropsEventLeakHarness,
+  CustomFilterPopoverHarness,
   ScrollOffsetAfterFilterHarness,
   StickyHarness,
   SubComponentResizeHarness,
@@ -635,6 +636,166 @@ test.describe('AnalyticalTable subcomponents — ResizeObserver loop', () => {
     }
 
     expect(await getErrors()).toEqual([]);
+  });
+});
+
+test.describe('AnalyticalTable custom filter popover', () => {
+  const FILTER_STORY = 'AnalyticalTable/CustomFilterPopoverHarness';
+
+  const focusFilterWithKeyboard = async (page: Page) => {
+    await page.getByRole('columnheader', { name: 'Name', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect(listItem(page, 'Sort Ascending')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(popover(page).getByRole('menuitem', { name: 'Filter Is Active', exact: true })).toBeFocused();
+    await page.keyboard.press('F2');
+  };
+
+  const expectSelectedName = async (page: Page, name: string) => {
+    await expect(page.getByRole('grid')).toHaveAttribute('aria-rowcount', '1');
+    await expect(page.getByRole('gridcell').filter({ hasText: name })).toBeVisible();
+    await expect(popover(page)).toBeVisible();
+    await expect(columnHeader(page, 'name')).not.toHaveAttribute('aria-sort');
+  };
+
+  const openPickerWithKeyboard = async (page: Page, control: Locator, key: string) => {
+    // Options become visible before `open` fires; let its focus handlers finish before asserting.
+    const picker = await control.evaluateHandle((element) => ({
+      opened: new Promise<void>((resolve) => {
+        element.addEventListener(
+          'ui5-open',
+          () => requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          { once: true },
+        );
+      }),
+    }));
+    await page.keyboard.press(key);
+    await picker.evaluate(({ opened }) => opened);
+    await picker.dispose();
+  };
+
+  // Select a value in the filter's MultiComboBox via type-ahead.
+  const selectFilterItem = async (page: Page, name: string) => {
+    await popover(page).getByRole('combobox').focus();
+    await page.keyboard.type(name);
+    await page.getByRole('option', { name: new RegExp(name) }).click();
+  };
+
+  test('applies the custom filter and keeps the popover open on selection', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {});
+    const grid = page.getByRole('grid');
+    await expect(grid).toHaveAttribute('aria-rowcount', '12');
+
+    await openHeaderPopover(page, 'Name');
+    await expect(popover(page)).toBeVisible();
+
+    await selectFilterItem(page, 'Name-1');
+    await expect(grid).toHaveAttribute('aria-rowcount', '1');
+    // the popover stays open after the selection (the fix)
+    await expect(popover(page)).toBeVisible();
+  });
+
+  test('selects a MultiComboBox item after entering the filter with F2', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {});
+    await focusFilterWithKeyboard(page);
+    await expect(popover(page).getByRole('combobox')).toBeFocused();
+
+    await openPickerWithKeyboard(page, popover(page).locator('[ui5-multi-combobox]'), 'F4');
+    await expect(page.getByRole('option', { name: 'Not Selected, Name-0', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expectSelectedName(page, 'Name-1');
+    await expect(popover(page).locator('[ui5-token][text="Name-1"]')).toHaveCount(1);
+  });
+
+  for (const filterControl of ['Input', 'MultiInput'] as const) {
+    test(`${filterControl} keeps focus while typing after suggestions open`, async ({ mount, page }) => {
+      await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, { filterControl });
+      await focusFilterWithKeyboard(page);
+      const input = popover(page).getByRole('textbox', { name: 'Name filter' });
+      await expect(input).toBeFocused();
+
+      // Slow typing lets the suggestions finish opening before subsequent keys.
+      await page.keyboard.type('Name-1', { delay: 100 });
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue('Name-1');
+      await expect(page.getByRole('option', { name: 'Name-1', exact: true })).toBeVisible();
+
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expectSelectedName(page, 'Name-1');
+      if (filterControl === 'MultiInput') {
+        await expect(popover(page).locator('[ui5-token][text="Name-1"]')).toHaveCount(1);
+      }
+    });
+  }
+
+  for (const openKey of ['F4', 'Alt+ArrowDown', 'Alt+ArrowUp']) {
+    test(`selects a ComboBox item using F2 and ${openKey}`, async ({ mount, page }) => {
+      await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, { filterControl: 'ComboBox' });
+      await focusFilterWithKeyboard(page);
+      const input = popover(page).getByRole('combobox', { name: 'Name filter' });
+      await expect(input).toBeFocused();
+
+      await openPickerWithKeyboard(page, popover(page).locator('[ui5-combobox]'), openKey);
+      await expect(page.getByRole('option', { name: 'Name-0', exact: true })).toBeVisible();
+      await expect(input).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expectSelectedName(page, 'Name-1');
+      await expect(input).toHaveValue('Name-1');
+    });
+  }
+
+  test('closes the popover on Enter in the default Input filter', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {});
+    // the Age column has no custom Filter, so it uses the default Input filter
+    await openHeaderPopover(page, 'Age');
+    await expect(popover(page)).toBeVisible();
+
+    await popover(page).locator('[ui5-input]').click();
+    await page.keyboard.press('Enter');
+    await expect(popover(page)).toHaveCount(0);
+  });
+
+  test('clears the filter and restores all rows when the token is removed', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {});
+    const grid = page.getByRole('grid');
+
+    await openHeaderPopover(page, 'Name');
+    await selectFilterItem(page, 'Name-1');
+    await expect(grid).toHaveAttribute('aria-rowcount', '1');
+
+    // removing the only token clears the filter (setFilter(undefined)) without closing the popover
+    await popover(page).getByRole('combobox').focus();
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect(popover(page)).toBeVisible();
+    await expect(grid).toHaveAttribute('aria-rowcount', '12');
+  });
+
+  test('applies an array of filter values and seeds the control from column.filterValue', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {
+      reactTableOptions: { initialState: { filters: [{ id: 'name', value: ['Name-1', 'Name-2'] }] } },
+    });
+    const grid = page.getByRole('grid');
+    // the custom filter fn handles the array → two rows remain
+    await expect(grid).toHaveAttribute('aria-rowcount', '2');
+
+    // the MultiComboBox reflects both values from column.filterValue as tokens
+    await openHeaderPopover(page, 'Name');
+    await expect(popover(page).locator('[ui5-token]')).toHaveCount(2);
+  });
+
+  test('still closes on a sort action', async ({ mount, page }) => {
+    await mount<typeof CustomFilterPopoverHarness>(FILTER_STORY, {});
+    await openHeaderPopover(page, 'Name');
+    await expect(popover(page)).toBeVisible();
+
+    await listItem(page, 'Sort Ascending').click();
+    await expect(popover(page)).toHaveCount(0);
   });
 });
 

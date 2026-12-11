@@ -91,6 +91,7 @@ import type {
   AnalyticalTableState,
   CellInstance,
   DivWithCustomScrollProp,
+  FilterProps,
   ReactTableHooks,
   TableInstance,
 } from './types/index.js';
@@ -1078,5 +1079,6 @@ export type {
   DivWithCustomScrollProp,
   TableInstance as AnalyticalTableInstance,
   CellInstance as AnalyticalTableCellInstance,
+  FilterProps as AnalyticalTableColumnFilterProps,
   ReactTableHooks,
 };
