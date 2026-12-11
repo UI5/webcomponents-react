@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-DUjHZjTj.js";import{Mi as t,Ni as n}from"./iframe-C6rTslso.js";import{n as r,t as i}from"./ExpandableText-te8OdZeJ.js";function a(e){let{className:t,text:r,maxCharacters:a,part:o}=e;return n(i,{part:o,class:t,text:r,maxCharacters:a})}function o(){return(o=e((()=>{t(),r()})))()}o();export{a as default};
