@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.29.1](https://github.com/UI5/webcomponents-react/compare/v2.29.0...v2.29.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **AnalyticalTable - useF2CellEdit:** avoid literal "undefined" in F2 cell edit aria-label ([#9173](https://github.com/UI5/webcomponents-react/issues/9173)) ([465d791](https://github.com/UI5/webcomponents-react/commit/465d79182a9caf8b985c4c1790137946767269cf)), closes [#9171](https://github.com/UI5/webcomponents-react/issues/9171)
+* **AnalyticalTable:** preserve focus and interaction in custom column filters ([#9195](https://github.com/UI5/webcomponents-react/issues/9195)) ([9c54c79](https://github.com/UI5/webcomponents-react/commit/9c54c79c24e3c492c54a87e2ccdb21e96229198b)), closes [#9181](https://github.com/UI5/webcomponents-react/issues/9181)
+* **AnalyticalTable:** prevent crash on row selection in cross-origin iframes ([#9201](https://github.com/UI5/webcomponents-react/issues/9201)) ([8f718cb](https://github.com/UI5/webcomponents-react/commit/8f718cb6c99fe0fed0d55430aa45753388baa8c3))
+* **deps:** update dependency @tanstack/react-virtual to v3.14.32 ([#9172](https://github.com/UI5/webcomponents-react/issues/9172)) ([5280658](https://github.com/UI5/webcomponents-react/commit/528065829dd2af6fed790e5fa837514650e0c219))
+* **ObjectPage:** preserve scroll position when the tab/window regains focus ([#9163](https://github.com/UI5/webcomponents-react/issues/9163)) ([c9120ed](https://github.com/UI5/webcomponents-react/commit/c9120ed3a154d42f203a4473ee3238c101749b9f)), closes [#9161](https://github.com/UI5/webcomponents-react/issues/9161)
+* **ObjectPage:** prevent header twitch when snapped title height differs ([#9169](https://github.com/UI5/webcomponents-react/issues/9169)) ([28d9c17](https://github.com/UI5/webcomponents-react/commit/28d9c1705358197ba0856b11c1f2fc4fa4f189fb)), closes [#9128](https://github.com/UI5/webcomponents-react/issues/9128)
+
 ## [2.29.0](https://github.com/UI5/webcomponents-react/compare/v2.28.2...v2.29.0) (2026-11-18)
 
 
