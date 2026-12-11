@@ -12,6 +12,13 @@ import type {
   SubComponentResizeHarness,
 } from './AnalyticalTable.gallery.js';
 
+const waitForFrames = (page: Page, count: number) =>
+  page.evaluate(async (frames) => {
+    for (let i = 0; i < frames; i++) {
+      await new Promise(requestAnimationFrame);
+    }
+  }, count);
+
 // 5×150 = 750px total; container 500px → guaranteed horizontal overflow.
 const wideCols: AnalyticalTableColumnDefinition[] = [
   { Header: 'Name', accessor: 'name', width: 150, sticky: 'start' },
@@ -365,6 +372,16 @@ test.describe('AnalyticalTable', () => {
 
     expect(state.rowsInDom).toBeGreaterThan(0);
     expect(state.firstTransform).toBe('translateY(0px)');
+
+    // The render clamps the offset while the body can't scroll, so make it scrollable: a still-drifted offset is then
+    // written back and the body jumps to the end.
+    await page.getByRole('button', { name: 'Make scrollable' }).click();
+    const tbody = page.locator('[data-component-name="AnalyticalTableBody"]');
+    await expect.poll(() => tbody.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await waitForFrames(page, 2);
+    expect(await tbody.evaluate((el) => el.scrollTop)).toBe(0);
+    await expect(firstDataRow).toBeVisible();
+    expect(await firstDataRow.evaluate((el) => el.style.transform)).toBe('translateY(0px)');
   });
 
   // Same root cause on the horizontal axis: here the table root can't scroll horizontally because the columns fit its
@@ -398,6 +415,15 @@ test.describe('AnalyticalTable', () => {
     });
 
     expect(firstRenderedColumnIndex).toBe(0);
+
+    // The render clamps the offset while the root can't scroll, so make it scrollable: a still-drifted offset is then
+    // written back and the root jumps to the end.
+    await page.getByRole('button', { name: 'Make scrollable' }).click();
+    const table = page.locator('[data-component-name="AnalyticalTableContainer"]');
+    await expect.poll(() => table.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await waitForFrames(page, 2);
+    expect(await table.evaluate((el) => el.scrollLeft)).toBe(0);
+    await expect(page.locator('[data-column-index="0"]').first()).toBeVisible();
   });
 });
 

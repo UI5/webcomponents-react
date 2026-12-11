@@ -7,6 +7,7 @@ import { Button } from '../../../webComponents/Button/index.js';
 import { ComboBox } from '../../../webComponents/ComboBox/index.js';
 import { ComboBoxItem } from '../../../webComponents/ComboBoxItem/index.js';
 import { Input } from '../../../webComponents/Input/index.js';
+import { Link } from '../../../webComponents/Link/index.js';
 import { MultiComboBox } from '../../../webComponents/MultiComboBox/index.js';
 import { MultiComboBoxItem } from '../../../webComponents/MultiComboBoxItem/index.js';
 import { MultiInput } from '../../../webComponents/MultiInput/index.js';
@@ -164,9 +165,11 @@ const COLUMN_COUNT = 16;
 
 // Reproduces the drifted `scrollOffset` bug: virtual-core drifts it on re-measure and a scroll element that can't
 // scroll never reconciles it. The body can't scroll (`visibleRows={data.length}`); the collapsed Panel forces the
-// re-measure on reveal.
+// re-measure on reveal. "Make scrollable" then lowers `visibleRows` (row count unchanged, so the re-sync effect doesn't
+// run): a still-drifted offset is then written back and the body jumps to the end.
 export const EmptyBlockHideRevealTestComp = () => {
   const [collapsed, setCollapsed] = useState(true);
+  const [scrollable, setScrollable] = useState(false);
   const data = useMemo(
     () => Array.from({ length: ROW_COUNT }, (_, index) => ({ name: `Name ${index}`, age: 20 + (index % 40) })),
     [],
@@ -179,22 +182,27 @@ export const EmptyBlockHideRevealTestComp = () => {
     [],
   );
   return (
-    <div style={{ height: '510px', overflow: 'auto', border: '1px solid var(--sapList_BorderColor)' }}>
-      <Panel
-        headerText="Collapsible Section"
-        collapsed={collapsed}
-        onToggle={() => setCollapsed((prev) => !prev)}
-        noAnimation
-      >
-        <AnalyticalTable data={data} columns={columns} visibleRows={data.length} minRows={1} />
-      </Panel>
-    </div>
+    <>
+      <button onClick={() => setScrollable(true)}>Make scrollable</button>
+      <div style={{ height: '510px', overflow: 'auto', border: '1px solid var(--sapList_BorderColor)' }}>
+        <Panel
+          headerText="Collapsible Section"
+          collapsed={collapsed}
+          onToggle={() => setCollapsed((prev) => !prev)}
+          noAnimation
+        >
+          <AnalyticalTable data={data} columns={columns} visibleRows={scrollable ? 10 : data.length} minRows={1} />
+        </Panel>
+      </div>
+    </>
   );
 };
 
 // Same bug on the horizontal axis: the root can't scroll because the columns fit its width; the initially-unselected
-// tab forces the re-measure on the tab switch.
+// tab forces the re-measure on the tab switch. "Make scrollable" then narrows the container: a still-drifted offset is
+// then written back and the root jumps to the end.
 export const ColumnsFitWidthHideRevealTestComp = () => {
+  const [scrollable, setScrollable] = useState(false);
   const data = useMemo(
     () =>
       Array.from({ length: 20 }, (_, rowIndex) => {
@@ -216,17 +224,20 @@ export const ColumnsFitWidthHideRevealTestComp = () => {
     [],
   );
   return (
-    // Sized so the columns fill the width at ~60px each (no horizontal scroll).
-    <div style={{ width: '1080px' }}>
-      <TabContainer>
-        <Tab text="Other" selected>
-          <div style={{ padding: '1rem' }}>Placeholder tab.</div>
-        </Tab>
-        <Tab text="Table">
-          <AnalyticalTable data={data} columns={columns} />
-        </Tab>
-      </TabContainer>
-    </div>
+    <>
+      <button onClick={() => setScrollable(true)}>Make scrollable</button>
+      {/* Sized so the columns fill the width at ~60px each (no horizontal scroll). */}
+      <div style={{ width: scrollable ? '500px' : '1080px' }}>
+        <TabContainer>
+          <Tab text="Other" selected>
+            <div style={{ padding: '1rem' }}>Placeholder tab.</div>
+          </Tab>
+          <Tab text="Table">
+            <AnalyticalTable data={data} columns={columns} />
+          </Tab>
+        </TabContainer>
+      </div>
+    </>
   );
 };
 
@@ -491,6 +502,27 @@ export const CustomFilterPopoverHarness = ({
   );
   return <AnalyticalTable data={data} columns={columns} filterable sortable {...props} />;
 };
+
+const LinkCell = (props: AnalyticalTableCellInstance) => {
+  const callbackRef = AnalyticalTableHooks.useF2CellEdit.useCallbackRef(props);
+  return (
+    <Link href="#review" ref={callbackRef}>
+      {props.value}
+    </Link>
+  );
+};
+
+const f2Columns: AnalyticalTableColumnDefinition[] = [
+  // Interactive column without a `cellLabel` — the hook builds the cell `aria-label` from `interactiveElementName`.
+  { Header: 'Title', accessor: 'title', Cell: LinkCell, interactiveElementName: 'Link' },
+  // Plain column with neither `interactiveElementName` nor `cellLabel` — must keep its `aria-labelledby`.
+  { Header: 'Status', accessor: 'status' },
+];
+
+const f2Data = [{ title: 'Annual Review', status: 'open' }];
+const f2TableHooks = [AnalyticalTableHooks.useF2CellEdit];
+
+export const F2CellEditHarness = () => <AnalyticalTable columns={f2Columns} data={f2Data} tableHooks={f2TableHooks} />;
 
 // React (dev) walks props up to depth 3 for its performance tracks; reaching `window` there exposes `window.top`.
 const reachesWindow = (value: unknown, depth = 0): boolean => {
