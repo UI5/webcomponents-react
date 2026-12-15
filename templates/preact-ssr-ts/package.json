@@ -16,7 +16,7 @@
     "@ui5/webcomponents-base": "2.29.0",
     "@ui5/webcomponents-fiori": "2.29.0",
     "@ui5/webcomponents-icons": "2.29.0",
-    "@ui5/webcomponents-react": "2.29.0",
+    "@ui5/webcomponents-react": "2.29.1",
     "compression": "1.8.2",
     "express": "5.3.0",
     "preact": "11.3.0",
