@@ -3952,9 +3952,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@semantic-release/github@npm:12.0.11":
-  version: 12.0.11
-  resolution: "@semantic-release/github@npm:12.0.11"
+"@semantic-release/github@npm:13.0.0":
+  version: 13.0.0
+  resolution: "@semantic-release/github@npm:13.0.0"
   dependencies:
     "@octokit/core": "npm:^7.0.0"
     "@octokit/plugin-paginate-rest": "npm:^15.0.0"
@@ -3974,8 +3974,8 @@ __metadata:
     undici: "npm:^7.0.0"
     url-join: "npm:^5.0.0"
   peerDependencies:
-    semantic-release: ">=24.1.0"
-  checksum: 10c0/e94c045d7b56910782e727766f9f64d8d1cf984b35ddae92c4fd3d38f720427db91913b9e7580384011ea30b44b613f6cf7841abb42a95e9fabc3a23650371cd
+    "@semantic-release/core": ">=1.0.0"
+  checksum: 10c0/279145114e480451f60f6cb180dbabdc5bc33fad5e2f9af5dc0b1b9acee54515409b0d6ae6d53cb27532582017da7b3d629415b7f18c4710f62333f7b6612e20
   languageName: node
   linkType: hard
 
@@ -20119,7 +20119,7 @@ __metadata:
     "@eslint/compat": "npm:2.1.1"
     "@eslint/js": "npm:9.39.5"
     "@playwright/test": "npm:1.65.2"
-    "@semantic-release/github": "npm:12.0.11"
+    "@semantic-release/github": "npm:13.0.0"
     "@stackblitz/sdk": "npm:1.11.1"
     "@storybook/addon-a11y": "npm:10.6.10"
     "@storybook/addon-docs": "npm:10.6.10"
