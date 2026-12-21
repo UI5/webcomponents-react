@@ -141,6 +141,8 @@ function shrinkColumnsToFit<T extends { width: number }>(items: T[], deficit: nu
   }
 }
 
+const isInternalColumnId = (id: unknown) => typeof id === 'string' && id.startsWith('__ui5wcr__internal_');
+
 /**
  * Floor each column width in place and give the leftover pixels to the last absorbing column, so
  * painted (integer) widths sum to exactly `totalWidth`. Prevents a spurious horizontal scrollbar from
@@ -535,6 +537,16 @@ function captureRawColumnWidths(columns: AnalyticalTableColumnDefinition[], { in
   return columns;
 }
 
+// Override react-table's `defaultColumn` min/max (60 / MAX_SAFE_INTEGER) filled in while `tableRef` was unresolved.
+function pinSelectionColumnWidth(header: ColumnType, selectionColumnWidth: number | undefined) {
+  if (header.id === '__ui5wcr__internal_selection_column' && selectionColumnWidth) {
+    header.width = selectionColumnWidth;
+    header.originalWidth = selectionColumnWidth;
+    header.minWidth = selectionColumnWidth;
+    header.maxWidth = selectionColumnWidth;
+  }
+}
+
 /**
  * `useInstanceBeforeDimensions` hook that mutates header widths in-place.
  *
@@ -605,7 +617,7 @@ const adjustColumnWidths = (instance: TableInstance) => {
       .map((col) => ({
         id: col.id,
         width: calculatedWidths[col.id] as number,
-        canAbsorbRemainder: col.width == null && col.maxWidth == null,
+        canAbsorbRemainder: !isInternalColumnId(col.id) && col.width == null && col.maxWidth == null,
       }));
     fitColumnWidthsToWholePixels(orderedWidths, totalWidth);
     for (const { id, width } of orderedWidths) {
@@ -630,6 +642,7 @@ const adjustColumnWidths = (instance: TableInstance) => {
       if (raw && raw.maxWidth === undefined && header.maxWidth == null) {
         header.maxWidth = calculatedWidth;
       }
+      pinSelectionColumnWidth(header, selectionColumnWidth);
     }
   } else if (
     scaleWidthMode === AnalyticalTableScaleWidthMode.Smart ||
@@ -658,7 +671,8 @@ const adjustColumnWidths = (instance: TableInstance) => {
           return {
             column,
             width: column.width as number,
-            canAbsorbRemainder: raw?.width === undefined && raw?.maxWidth === undefined,
+            canAbsorbRemainder:
+              !isInternalColumnId(column.id) && raw?.width === undefined && raw?.maxWidth === undefined,
           };
         });
       fitColumnWidthsToWholePixels(orderedWidths, totalWidth);
@@ -689,6 +703,7 @@ const adjustColumnWidths = (instance: TableInstance) => {
       if (raw && raw.maxWidth === undefined && header.maxWidth == null) {
         header.maxWidth = calculated.maxWidth ?? calculated.width ?? Number.MAX_SAFE_INTEGER;
       }
+      pinSelectionColumnWidth(header, selectionColumnWidth);
     }
   }
 };
