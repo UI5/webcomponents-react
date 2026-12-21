@@ -530,6 +530,63 @@ test.describe('AnalyticalTable Smart scaleWidthMode — shrink to fit', () => {
   });
 });
 
+test.describe('AnalyticalTable internal column widths', () => {
+  // All user columns have a fixed width, so the 1200px container has surplus width no column should absorb.
+  const fixedWidthCols: AnalyticalTableColumnDefinition[] = [
+    { Header: 'Name', accessor: 'name', width: 200, minWidth: 140 },
+    { Header: 'Age', accessor: 'age', width: 120 },
+    { Header: 'Status', accessor: 'status', width: 120, minWidth: 120, maxWidth: 120 },
+  ];
+  const baseProps = { columns: fixedWidthCols, withHook: false, containerWidth: '1200px' } as const;
+  const internalHeaderWidth = (page: Page, id: string) =>
+    boxWidth(page.locator(`[data-component-name="ATHeaderContainer-__ui5wcr__internal_${id}"]`));
+
+  for (const scaleWidthMode of [
+    AnalyticalTableScaleWidthMode.Default,
+    AnalyticalTableScaleWidthMode.Smart,
+    AnalyticalTableScaleWidthMode.Grow,
+  ]) {
+    for (const selectionMode of [AnalyticalTableSelectionMode.Multiple, AnalyticalTableSelectionMode.Single]) {
+      test(`selection column stays fixed and doesn't absorb surplus width (${scaleWidthMode}, ${selectionMode})`, async ({
+        mount,
+        page,
+      }) => {
+        await mount<typeof StickyHarness>(STORY, { ...baseProps, scaleWidthMode, selectionMode });
+        await expect.poll(() => internalHeaderWidth(page, 'selection_column')).toBe(44);
+      });
+    }
+  }
+
+  test('selection column uses the compact width', async ({ mount, page }) => {
+    // `<html>` attributes set this early don't survive the gallery load, so set the class on `<body>` instead.
+    await page.addInitScript(() =>
+      document.addEventListener('DOMContentLoaded', () => document.body.classList.add('ui5-content-density-compact')),
+    );
+    await mount<typeof StickyHarness>(STORY, {
+      ...baseProps,
+      scaleWidthMode: AnalyticalTableScaleWidthMode.Smart,
+      selectionMode: AnalyticalTableSelectionMode.Multiple,
+    });
+    await expect.poll(() => internalHeaderWidth(page, 'selection_column')).toBe(32);
+  });
+
+  for (const scaleWidthMode of [AnalyticalTableScaleWidthMode.Default, AnalyticalTableScaleWidthMode.Smart]) {
+    test(`highlight and navigation columns stay fixed (${scaleWidthMode})`, async ({ mount, page }) => {
+      await mount<typeof StickyHarness>(STORY, {
+        ...baseProps,
+        scaleWidthMode,
+        selectionMode: AnalyticalTableSelectionMode.Multiple,
+        withRowHighlight: true,
+        highlightField: 'status',
+        withNavigationHighlight: true,
+      });
+      await expect.poll(() => internalHeaderWidth(page, 'selection_column')).toBe(44);
+      await expect.poll(() => internalHeaderWidth(page, 'highlight_column')).toBe(6);
+      await expect.poll(() => internalHeaderWidth(page, 'navigation_column')).toBe(6);
+    });
+  }
+});
+
 test.describe('AnalyticalTable — scroll offset', () => {
   // Guards the scrollOffset re-sync effect (index.tsx) after a filter clamps scrollTop. onTableScroll must fire:
   // on current virtual-core the native range-clamp already fixes the render, so the translateY check alone no longer

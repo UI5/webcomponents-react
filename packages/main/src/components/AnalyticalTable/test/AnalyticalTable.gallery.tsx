@@ -52,6 +52,7 @@ interface StickyHarnessProps extends Pick<
   | 'groupable'
   | 'withRowHighlight'
   | 'highlightField'
+  | 'withNavigationHighlight'
   | 'selectionMode'
   | 'scaleWidthMode'
   | 'visibleRows'
@@ -72,6 +73,8 @@ interface StickyHarnessProps extends Pick<
   tree?: boolean;
   empty?: boolean;
 }
+
+const markNoRowNavigated = () => false;
 
 export const StickyHarness = ({
   columns,
@@ -149,6 +152,7 @@ export const StickyHarness = ({
         tableHooks={tableHooks}
         isTreeTable={tree}
         onLoadMore={handleLoadMore}
+        markNavigatedRow={tableProps.withNavigationHighlight ? markNoRowNavigated : undefined}
         {...tableProps}
       />
       <span data-testid="sticky-change-count">{changeCount}</span>
