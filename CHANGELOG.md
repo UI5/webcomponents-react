@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.29.2](https://github.com/UI5/webcomponents-react/compare/v2.29.1...v2.29.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **AnalyticalTable:** keep selection column at fixed width ([#9222](https://github.com/UI5/webcomponents-react/issues/9222)) ([9e12a69](https://github.com/UI5/webcomponents-react/commit/9e12a691f7f5d0c80c93e9ff53b75bdef840b051)), refs [#9219](https://github.com/UI5/webcomponents-react/issues/9219)
+
 ## [2.29.1](https://github.com/UI5/webcomponents-react/compare/v2.29.0...v2.29.1) (2026-12-11)
 
 
